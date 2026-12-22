@@ -244,8 +244,11 @@ public class AllAppsTransitionController
         if (hasScaleEffect != mHasScaleEffect) {
             mHasScaleEffect = hasScaleEffect;
             if (mHasScaleEffect) {
-                modifyAttributesOnViewTree(rv, mLauncher.getAppsView(),
-                        CLIP_CHILDREN_FALSE_MODIFIER);
+                // Avoid disabling clipping while the drawer is opening; it hurts frame time.
+                if (scaleProgress < 0.95f) {
+                    modifyAttributesOnViewTree(rv, mLauncher.getAppsView(),
+                            CLIP_CHILDREN_FALSE_MODIFIER);
+                }
             } else {
                 restoreAttributesOnViewTree(rv, mLauncher.getAppsView(),
                         CLIP_CHILDREN_FALSE_MODIFIER);
