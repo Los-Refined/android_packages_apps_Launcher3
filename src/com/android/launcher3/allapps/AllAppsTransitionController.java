@@ -125,7 +125,7 @@ public class AllAppsTransitionController
     private MultiValueAlpha mAppsViewAlpha;
     private MultiPropertyFactory<View> mAppsViewTranslationY;
 
-    private boolean mHasScaleEffect;
+    private boolean mIsClippingDisabled;
     private final MSDLPlayerWrapper mMSDLPlayerWrapper;
     // Indicates whether this transition should scale the allapps header in addition to its content.
     private boolean mShouldScaleHeader;
@@ -240,15 +240,15 @@ public class AllAppsTransitionController
         // Disable view clipping from all apps' RecyclerView up to all apps view during scale
         // animation, and vice versa. The goal is to display extra roll(s) app icons (rendered in
         // {@link AppsGridLayoutManager#calculateExtraLayoutSpace}) during scale animation.
-        boolean hasScaleEffect = scaleProgress < 1f;
-        if (hasScaleEffect != mHasScaleEffect) {
-            mHasScaleEffect = hasScaleEffect;
-            if (mHasScaleEffect) {
-                // Avoid disabling clipping while the drawer is opening; it hurts frame time.
-                if (scaleProgress < 0.95f) {
-                    modifyAttributesOnViewTree(rv, mLauncher.getAppsView(),
-                            CLIP_CHILDREN_FALSE_MODIFIER);
-                }
+        // Avoid disabling clipping while the drawer is opening; it hurts frame time. Keep the
+        // state tied to the actual threshold so crossing 0.95f during an existing scale effect
+        // still updates the view tree.
+        boolean shouldDisableClipping = scaleProgress < 0.95f;
+        if (shouldDisableClipping != mIsClippingDisabled) {
+            mIsClippingDisabled = shouldDisableClipping;
+            if (mIsClippingDisabled) {
+                modifyAttributesOnViewTree(rv, mLauncher.getAppsView(),
+                        CLIP_CHILDREN_FALSE_MODIFIER);
             } else {
                 restoreAttributesOnViewTree(rv, mLauncher.getAppsView(),
                         CLIP_CHILDREN_FALSE_MODIFIER);
